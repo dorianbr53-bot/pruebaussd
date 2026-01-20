@@ -11,7 +11,6 @@
     --celeste-oscuro:#0096c7;
     --blanco:#ffffff;
     --negro:#000000;
-    --gris:#f1f1f1;
 }
 
 body{
@@ -93,9 +92,20 @@ button{
 
 .note{
     text-align:center;
-    font-size:12px;
+    font-size:13px;
     color:#ccc;
-    margin-top:15px;
+    margin-top:10px;
+}
+
+.alert{
+    background:#001d27;
+    border:1px solid var(--celeste);
+    border-radius:8px;
+    padding:10px;
+    font-size:13px;
+    color:#7fdfff;
+    text-align:center;
+    margin-top:10px;
 }
 </style>
 </head>
@@ -107,13 +117,30 @@ button{
 
 <div class="container">
 
+    <!-- Número de destino -->
     <div class="card">
         <h3>Número de destino</h3>
-        <input type="tel" id="numero" placeholder="Ej: 71234567">
+        <input 
+            type="tel" 
+            id="numero" 
+            placeholder="Ej: 71234567"
+            maxlength="8"
+            pattern="[0-9]{8}"
+            oninput="this.value = this.value.replace(/[^0-9]/g,'')"
+        >
+        <div class="note">
+            El número debe tener exactamente 8 dígitos.
+        </div>
     </div>
 
+    <!-- Transferencias rápidas -->
     <div class="card">
         <h3>Transferencias rápidas</h3>
+        <div class="note">
+            Disponibles para todos los clientes.<br>
+            ⚠ Si el cliente tiene <b>Día Entel activo</b>, debe usar el formato especial indicado por Entel.
+        </div>
+
         <div class="grid">
             <button class="btn-main" onclick="transferirMonto(10)">10 Bs</button>
             <button class="btn-main" onclick="transferirMonto(15)">15 Bs</button>
@@ -121,14 +148,24 @@ button{
             <button class="btn-main" onclick="transferirMonto(50)">50 Bs</button>
             <button class="btn-main" onclick="transferirMonto(100)">100 Bs</button>
         </div>
+
+        <div class="alert">
+            📌 Recordatorio para clientes con <b>Día Entel activo</b>:<br>
+            Antes de transferir deben activar el formato especial marcando desde su propio celular:<br>
+            <b>*10*3*1#</b><br><br>
+            Esta acción no se ejecuta desde la plataforma.  
+            Es solo una guía para el cliente.
+        </div>
     </div>
 
+    <!-- Otro monto -->
     <div class="card">
         <h3>Otro monto</h3>
         <input type="number" id="otroMonto" placeholder="Ingresa otro monto en Bs">
         <button class="btn-main" onclick="transferirOtroMonto()">Transferir monto personalizado</button>
     </div>
 
+    <!-- Menú USSD -->
     <div class="card">
         <h3>Menú USSD Entel</h3>
         <button class="btn-main" onclick="ejecutarUSSD('*133%23')">
@@ -142,7 +179,7 @@ button{
 
     <div class="note">
         ⚠ Funciona solo en Android. El navegador abrirá el marcador y debes presionar “Llamar”.  
-        Este sistema es únicamente para pruebas.
+        Sistema exclusivo para pruebas.
     </div>
 
 </div>
@@ -152,15 +189,18 @@ function ejecutarUSSD(codigo){
     window.location.href = "tel:" + codigo;
 }
 
+function validarNumero(numero){
+    if(numero.length !== 8){
+        alert("El número de destino debe tener exactamente 8 dígitos.");
+        return false;
+    }
+    return true;
+}
+
 function transferirMonto(monto){
     const numero = document.getElementById("numero").value.trim();
 
-    if(!numero){
-        alert("Debes ingresar el número de destino.");
-        return;
-    }
-    if(numero.length < 8){
-        alert("Número inválido.");
+    if(!validarNumero(numero)){
         return;
     }
 
@@ -172,12 +212,12 @@ function transferirOtroMonto(){
     const numero = document.getElementById("numero").value.trim();
     const monto = document.getElementById("otroMonto").value.trim();
 
-    if(!numero || !monto){
-        alert("Debes ingresar el número y el monto.");
+    if(!validarNumero(numero)){
         return;
     }
-    if(numero.length < 8){
-        alert("Número inválido.");
+
+    if(!monto || monto <= 0){
+        alert("Ingresa un monto válido.");
         return;
     }
 
@@ -188,3 +228,5 @@ function transferirOtroMonto(){
 
 </body>
 </html>
+
+
